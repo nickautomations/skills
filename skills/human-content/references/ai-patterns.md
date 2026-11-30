@@ -6,7 +6,7 @@ Rewrite whole sentences around their point. Do not patch the flagged phrase and 
 
 ## Words and phrases
 
-**Cut outright:** delve, foster, leverage, utilize, facilitate, empower, streamline, robust, seamless, cutting-edge, game-changer, game-changing, transformative, paradigm shift, tapestry, realm, beacon, multifaceted, meticulous, intricate, paramount, elevate, embark, supercharge, harness, ever-evolving, landscape (abstract), testament, pivotal, crucial, showcase, underscore (verb), highlight (verb), interplay, vibrant, enduring, garner, unlock potential, unprecedented, in today's fast-paced world.
+**Cut outright:** delve, foster, leverage, utilize, facilitate, empower, streamline, robust, seamless, cutting-edge, game-changer, game-changing, transformative, paradigm shift, tapestry, realm, beacon, multifaceted, meticulous, meticulously, bolstered, deep dive, intricate, paramount, elevate, embark, supercharge, harness, ever-evolving, landscape (abstract), testament, pivotal, crucial, showcase, underscore (verb), highlight (verb), interplay, vibrant, enduring, garner, unlock potential, unprecedented, in today's fast-paced world.
 
 **Often-empty adverbs:** just, literally, honestly, simply, actually, truly, fundamentally, importantly, crucially, inherently, inevitably. Cut when they add nothing; keep when they carry real emphasis, uncertainty, contrast, or the writer's spoken rhythm.
 
@@ -30,11 +30,13 @@ Rewrite whole sentences around their point. Do not patch the flagged phrase and 
 
 **Stock challenges-and-outlook sections.** "Despite these challenges... continues to thrive." Replace with the concrete facts, or cut the section.
 
+**Vague association.** "Associated with", "connected to", "in connection with", "linked to" hide the actual relationship. "He is associated with the orchestra" becomes "He founded and conducts the orchestra." If the relationship is unknown, keep the vague wording rather than guess.
+
 **Knowledge-gap guessing.** "While details are scarce, it appears...", "she likely grew up...", "it is believed that". State what the sources do not show, or cut the sentence. Never present a guess as a fact.
 
 ## Sentence patterns
 
-**Binary contrasts.** "It's not just X, it's Y." / "The question isn't X, it's Y." / "Not a X. Not a Y. A Z." State Y directly. "The question isn't the model. It's the eval." becomes "The eval matters more than the model."
+**Binary contrasts.** "It's not just X, it's Y." / "The question isn't X, it's Y." / "Not a X. Not a Y. A Z." The same move split across sentences ("This does not mean X. It means Y."), reversed ("X rather than Y"), or in another language counts too. Keep a contrast only when the negative half corrects a belief the reader holds or both halves carry information. State Y directly. "The question isn't the model. It's the eval." becomes "The eval matters more than the model."
 
 **Forced groups of three.** "Innovation, inspiration, and industry insights." Triads used for completeness rather than content. Break the rhythm; say what is actually there.
 
@@ -48,7 +50,7 @@ Rewrite whole sentences around their point. Do not patch the flagged phrase and 
 
 **Passive voice and missing actors.** "The results are preserved automatically" becomes "The system preserves the results automatically." Say who acts.
 
-**Dramatic fragmentation.** "No aesthetic prior. No nostalgia. The old rules were gone." One short sentence adds emphasis; a row of fragments is staging. Same for "That's it. That's the whole thing."
+**Dramatic fragmentation.** "No aesthetic prior. No nostalgia. The old rules were gone." One short sentence adds emphasis; a row of fragments is staging. Same for "That's it. That's the whole thing." The same goes for a repeated closer after several sections, and for a sentence after an example that names what it showed ("This shows the importance of...", "The message was clear:"). Keep it only when it adds a fact the example does not show.
 
 **Colon reveals.** Noun phrase, colon, dramatic reveal: "The best part: it learns." Rewrite as a plain sentence. Colons are for lists, labels, and quotes.
 
@@ -58,7 +60,7 @@ Rewrite whole sentences around their point. Do not patch the flagged phrase and 
 
 **Throat-clearing and fake-candid openers.** "Here's the thing", "Let me be clear", "Honestly?", "Look," "Real talk" as a staged pause before an ordinary point. Cut the opener, state the point. ("Honestly" mid-sentence in casual writing is fine; the tell is the standalone theatrical opener.)
 
-**Announcing the next point.** "Let's dive into how caching works. Here's what you need to know." State the content instead. The casual version ("one thing that bit me hard, so pay attention:") is the same pattern; remove the announcement, not just its formal tone.
+**Announcing the next point.** "Let's dive into how caching works. Here's what you need to know." State the content instead. "The part" does the same staging: "the hard part is X" becomes "X", and "the part worth sharing" needs the thing named. A literal part (one part of a multipart upload) stays. The casual version ("one thing that bit me hard, so pay attention:") is the same pattern; remove the announcement, not just its formal tone.
 
 **Faux-insight setups.** "What most people get wrong", "here's what nobody tells you", "the part everyone misses". Cut the setup; the claim stands on its own. "The part everyone misses: distribution is the real moat" becomes "Distribution is the moat."
 
@@ -78,11 +80,13 @@ Rewrite whole sentences around their point. Do not patch the flagged phrase and 
 
 **Heading echoed in the first sentence.** A heading followed by a one-liner that restates it. Cut the echo.
 
+**Re-explaining what the reader knows.** In a reply, the reader already has the context. A short reply that restates the problem, walks through the diagnosis, and shows the evidence before reaching the decision buries the point. Lead with the decision and keep only the reasoning that could change whether the reader agrees: usually one fact they lack and any link they need. Apply it when the surrounding conversation is visible or the text is clearly a reply; otherwise leave it.
+
 ## Formatting
 
 - **Bold spam.** Bold sprinkled mid-sentence for emphasis, or list items that each open with a bold label and colon. Unbold, or fold the list into prose when two sentences would read better.
 - **Emoji decoration** in headings and list items. Remove.
-- **Title Case Headings.** Use sentence case.
+- **Title Case Headings.** Use sentence case. Also cut a horizontal rule between every section, a top-level heading that repeats the document title, and a heading written for effect ("The decision, on one screen") in favor of one that names the contents ("How the six options compare").
 - **Curly quotes** where the writer or format uses straight quotes.
 - **Em and en dashes.** Do not use them as a rhythm crutch. In short copy, none. In longer drafts, one or two only where they clearly beat commas, periods, or parentheses; remove clusters, spaced dashes, and double hyphens. A user's writing sample that uses them overrides this: match the sample's rate.
 - **Over-structuring.** Headers over two-sentence sections, bullets where prose would flow. Format follows content.
@@ -92,12 +96,14 @@ Rewrite whole sentences around their point. Do not patch the flagged phrase and 
 - **Leftover chat text.** "I hope this helps!", "Certainly!", "Would you like me to...", "Let me know if..." in text that should stand alone. Cut.
 - **Agreeable padding.** "Great question! You're absolutely right that..." before the answer. Cut; keep only the substantive part.
 - **Cutoff disclaimers.** "As of my last update...". Cut.
+- **Writing about the document itself.** Cut narration of how the text was assembled ("generated from", "anything unconfirmed is flagged rather than guessed") and legends of a layout the reader can see ("the table below compares"). Keep a source credit the reader can follow and any caveat that changes what they should do. One such line alone is weak evidence.
 - **Writing about the previous version.** Docs and comments describe current behavior; the old approach belongs only in changelogs and migration guides. "Added to replace the previous O(n²) approach" becomes "uses a hash map for O(1) lookups".
 
 ## What NOT to flag
 
 No single item below proves anything; look for several patterns stacked in one passage.
 
+- Informal human text: lowercase, "lmk", fragments, "Worst. Service. Ever."
 - Perfect grammar, consistent style, or dry prose. Polish is not AI; generic dryness without specific tells is just dry writing.
 - Formal words in isolation. Only the specific overused words above count, and mostly in groups.
 - One transition word, one em dash, one short punchy sentence, curly quotes alone. Editors and word processors produce all of these.
