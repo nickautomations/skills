@@ -20,10 +20,11 @@
     },
     {
       "name": "sales-skills",
-      "description": "Skills for prospecting — build LinkedIn Sales Navigator search URLs from a natural-language ICP.",
+      "description": "Skills for prospecting — find the potential customers engaging with a LinkedIn profile, and build LinkedIn Sales Navigator search URLs from a natural-language ICP.",
       "source": "./",
       "strict": false,
       "skills": [
+        "./skills/linkedin-buyer-signals",
         "./skills/sales-navigator-search-builder"
       ]
     }

@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- `linkedin-buyer-signals` skill: find the potential customers engaging with a LinkedIn profile. Fetches public posts and comment threads, locks every row to the pinned Actor's output, has the agent judge who fits, and writes `card.html` and `leads.csv` with verified work emails (25 lookups per run by default). Listed in `sales-skills`.
+- `shared/` at the repo root: the Apify runtime for playbook skills (`apify.js`, `apify-runtime.md`: credential ladder, spend rules, exit codes). `scripts/sync_shared.py` copies it into each playbook skill, and CI fails when a copy differs.
 - `human-content` eval suite (`skills/human-content/evals/`, 5 cases) for `claude plugin eval`. The upstream-sync workflow now scores the current skill and Claude's draft in the same run and puts the comparison in the PR (`scripts/eval_compare.py`). Drafts cannot edit `evals/`.
 - `human-content` skill: write, edit, detect, and plan content that reads like a person wrote it. Listed in `content-skills`.
 - `sales-navigator-search-builder` skill: build a Sales Navigator search URL from a natural-language ICP, with optional city/metro resolution via the LinkedIn API. Listed in a new `sales-skills` plugin.
