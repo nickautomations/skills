@@ -153,6 +153,19 @@ async function getItems(token, datasetId) {
   return all;
 }
 
+// One JSON record from a run's key-value store, or null when the Actor wrote none.
+async function getRecord(token, storeId, key) {
+  const res = await fetch(`${API_BASE}/key-value-stores/${storeId}/records/${encodeURIComponent(key)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return null;
+  try {
+    return await res.json();
+  } catch (_) {
+    return null;
+  }
+}
+
 // --- Small shared helpers --------------------------------------------------
 
 // Flags are `--name value` or bare `--name`; everything else is positional.
@@ -164,12 +177,23 @@ function parseArgs(argv, booleans = []) {
     if (arg.startsWith("--")) {
       const name = arg.slice(2);
       if (booleans.includes(name)) flags[name] = true;
-      else flags[name] = argv[++i];
+      else {
+        const value = argv[i + 1];
+        if (value === undefined || value.startsWith("--")) throw new ScriptError(EXIT.USAGE, `--${name} needs a value.`);
+        flags[name] = value;
+        i++;
+      }
     } else {
       positional.push(arg);
     }
   }
   return { flags, positional };
+}
+
+// The most a run may cost, rounded up to the cent. The same figure is printed and
+// passed to Apify as the run's hard ceiling, so the two can never disagree.
+function capUsd(amount) {
+  return Math.max(0.01, Math.ceil(Math.round(amount * 1e4) / 100) / 100);
 }
 
 function intFlag(value, fallback, min, max, name) {
@@ -206,7 +230,9 @@ module.exports = {
   requireToken,
   runActor,
   getItems,
+  getRecord,
   parseArgs,
+  capUsd,
   intFlag,
   readJson,
   writeJson,

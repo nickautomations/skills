@@ -2,7 +2,7 @@
 
 [![Validate](https://img.shields.io/github/actions/workflow/status/nickautomations/skills/validate.yml?branch=main&label=validate)](https://github.com/nickautomations/skills/actions/workflows/validate.yml)
 [![License](https://img.shields.io/github/license/nickautomations/skills)](./LICENSE)
-[![Skills](https://img.shields.io/badge/skills-5-blue)](#the-skills)
+[![Skills](https://img.shields.io/badge/skills-6-blue)](#the-skills)
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757)](#install-in-30-seconds)
 [![Agent Skills standard](https://img.shields.io/badge/Agent_Skills-standard-555)](https://agentskills.io)
 
@@ -21,6 +21,7 @@ Pick one path. **The Claude Code plugin** installs a managed, read-only bundle t
 /plugin marketplace add nickautomations/skills
 /plugin install content-skills@nick-automations-skills
 /plugin install sales-skills@nick-automations-skills
+/plugin install research-skills@nick-automations-skills
 ```
 
 Install only the bundle you want. Pull updates later with:
@@ -79,7 +80,15 @@ Bundled as the `sales-skills` plugin.
 | **[sales-navigator-search-builder](./skills/sales-navigator-search-builder)** | Describe who you want to find and get a LinkedIn Sales Navigator search URL: industries mapped to LinkedIn IDs, job titles normalized into a validated boolean string, noise excluded. | Python 3.9+, Sales Navigator to open the URL. City-level targeting needs your own LinkedIn app. |
 | **[linkedin-buyer-signals](./skills/linkedin-buyer-signals)** | Find the potential customers engaging with a LinkedIn profile: reads the public comments on recent posts, judges each commenter against who you sell to, writes an audience card and a ranked leads CSV with verified work emails. | Node.js 18+, an Apify account (runs are charged to it) |
 
-All five trigger on their own when a request matches. You can also call one by name, like `/human-content`.
+### Research
+
+Bundled as the `research-skills` plugin.
+
+| Skill | What it does | Needs |
+|---|---|---|
+| **[competitor-ad-teardown](./skills/competitor-ad-teardown)** | See the ads a competitor is running now: searches the public ad libraries (Meta, Google, LinkedIn, TikTok), groups the live ads into angles, reads the technology behind the landing pages, writes a one-page teardown and an ads CSV. | Node.js 18+, an Apify account (runs are charged to it) |
+
+All six trigger on their own when a request matches. You can also call one by name, like `/human-content`.
 
 ## How we keep them honest
 

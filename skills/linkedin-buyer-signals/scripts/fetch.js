@@ -37,8 +37,8 @@ function count(n, one, many) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-function printInput(actor, input, saveTo) {
-  console.log(JSON.stringify({ actorId: actor.id, actorName: actor.name, input, saveRowsTo: saveTo }, null, 2));
+function printInput(actor, input, cap, saveTo) {
+  console.log(JSON.stringify({ actorId: actor.id, actorName: actor.name, input, maxTotalChargeUsd: cap, saveRowsTo: saveTo }, null, 2));
 }
 
 // --- posts -----------------------------------------------------------------
@@ -54,9 +54,9 @@ async function fetchPosts(handle, flags) {
     maxCommentsPerPost: comments,
     commentsSort: "mostRecent",
   };
-  const ceiling = (posts + posts * comments) * PRICE.post;
+  const cap = apify.capUsd((posts + posts * comments) * PRICE.post);
 
-  if (flags["print-input"]) return printInput(ACTORS.posts, input, p.postsRaw);
+  if (flags["print-input"]) return printInput(ACTORS.posts, input, cap, p.postsRaw);
 
   if (!flags.force && fs.existsSync(p.postsRaw)) {
     const rows = apify.readJson(p.postsRaw);
@@ -66,9 +66,9 @@ async function fetchPosts(handle, flags) {
 
   const { token, source } = apify.requireToken();
   console.log(`Credentials: ${source}`);
-  console.log(`Fetching up to ${posts} posts and ${comments} comments per post for "${handle}" (at most ${usd(ceiling)}).`);
+  console.log(`Fetching up to ${posts} posts and ${comments} comments per post for "${handle}" (at most ${usd(cap)}).`);
 
-  const run = await apify.runActor(token, ACTORS.posts.id, input, { maxTotalChargeUsd: (ceiling + 0.05).toFixed(2) });
+  const run = await apify.runActor(token, ACTORS.posts.id, input, { maxTotalChargeUsd: cap.toFixed(2) });
   const rows = await apify.getItems(token, run.defaultDatasetId);
 
   if (rows.length === 0) {
@@ -119,9 +119,9 @@ async function fetchEmails(handle, flags) {
     includePersonalEmails: false,
     includeGenericEmails: false,
   };
-  const ceiling = todo.length * PRICE.email;
+  const cap = apify.capUsd(todo.length * PRICE.email);
 
-  if (flags["print-input"]) return printInput(ACTORS.emails, input, p.emailsRaw);
+  if (flags["print-input"]) return printInput(ACTORS.emails, input, cap, p.emailsRaw);
 
   if (todo.length === 0) {
     console.log(
@@ -133,9 +133,9 @@ async function fetchEmails(handle, flags) {
 
   const { token, source } = apify.requireToken();
   console.log(`Credentials: ${source}`);
-  console.log(`Looking up work emails for ${count(todo.length, "lead", "leads")} (at most ${usd(ceiling)}; only verified emails are charged).`);
+  console.log(`Looking up work emails for ${count(todo.length, "lead", "leads")} (at most ${usd(cap)}; only verified emails are charged).`);
 
-  const run = await apify.runActor(token, ACTORS.emails.id, input, { maxTotalChargeUsd: (ceiling + 0.05).toFixed(2) });
+  const run = await apify.runActor(token, ACTORS.emails.id, input, { maxTotalChargeUsd: cap.toFixed(2) });
   const rows = await apify.getItems(token, run.defaultDatasetId);
   if (rows.length === 0) {
     throw new ScriptError(EXIT.EMPTY, `NO_ROWS: the email lookup returned nothing. Run ${run.id} — retry once.`);
