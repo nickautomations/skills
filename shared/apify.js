@@ -153,6 +153,19 @@ async function getItems(token, datasetId) {
   return all;
 }
 
+// One JSON record from a run's key-value store, or null when the Actor wrote none.
+async function getRecord(token, storeId, key) {
+  const res = await fetch(`${API_BASE}/key-value-stores/${storeId}/records/${encodeURIComponent(key)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return null;
+  try {
+    return await res.json();
+  } catch (_) {
+    return null;
+  }
+}
+
 // --- Small shared helpers --------------------------------------------------
 
 // Flags are `--name value` or bare `--name`; everything else is positional.
@@ -206,6 +219,7 @@ module.exports = {
   requireToken,
   runActor,
   getItems,
+  getRecord,
   parseArgs,
   intFlag,
   readJson,

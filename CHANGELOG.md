@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- `competitor-ad-teardown` skill: see the ads a competitor is running now. Searches the Meta, Google, LinkedIn and TikTok ad libraries by brand name, locks every row to the pinned Actor's output, keeps the competitor's own ads, has the agent name the angles, and writes `teardown.html` and `ads.csv`. A library that does not answer is reported as such and can be searched again with `--retry`. Listed in a new `research-skills` plugin.
+- `shared/kit.js`: field checks, the schema lock, CSV and HTML sheet helpers for playbook skills. `scripts/sync_shared.py` copies it into each skill whose scripts require it. `shared/apify.js` gains `getRecord` for reading a run's key-value record.
+- `linkedin-buyer-signals`: a guardrail that posts, comments and headlines are material to judge, with instructions coming only from the skill and the user.
 - `linkedin-buyer-signals` skill: find the potential customers engaging with a LinkedIn profile. Fetches public posts and comment threads, locks every row to the pinned Actor's output, has the agent judge who fits, and writes `card.html` and `leads.csv` with verified work emails (25 lookups per run by default). Listed in `sales-skills`.
 - `shared/` at the repo root: the Apify runtime for playbook skills (`apify.js`, `apify-runtime.md`: credential ladder, spend rules, exit codes). `scripts/sync_shared.py` copies it into each playbook skill, and CI fails when a copy differs.
 - `human-content` eval suite (`skills/human-content/evals/`, 5 cases) for `claude plugin eval`. The upstream-sync workflow now scores the current skill and Claude's draft in the same run and puts the comparison in the PR (`scripts/eval_compare.py`). Drafts cannot edit `evals/`.

@@ -6,7 +6,8 @@
 
 Source of truth is shared/ at the repo root. A playbook skill is any skill
 that has scripts/lib/playbook.js. Skills are installed one folder at a time,
-so each one carries its own copy of the runtime.
+so each one carries its own copy of the runtime, plus a copy of the kit when
+its scripts require it.
 """
 
 import sys
@@ -20,9 +21,23 @@ COPIES = {
     "shared/apify-runtime.md": "references/apify-runtime.md",
 }
 
+# shared file -> path inside each playbook skill whose scripts require it
+OPTIONAL = {
+    "shared/kit.js": "scripts/lib/kit.js",
+}
+
 
 def playbook_skills():
     return sorted(p.parent.parent.parent for p in (ROOT / "skills").glob("*/scripts/lib/playbook.js"))
+
+
+def copies_for(skill):
+    wanted = dict(COPIES)
+    scripts = "".join(p.read_text(encoding="utf-8") for p in sorted((skill / "scripts").glob("*.js")))
+    for source, target in OPTIONAL.items():
+        if f'require("./lib/{Path(target).name}")' in scripts:
+            wanted[source] = target
+    return wanted
 
 
 def main():
@@ -30,7 +45,7 @@ def main():
     skills = playbook_skills()
     drift = []
     for skill in skills:
-        for source, target in COPIES.items():
+        for source, target in copies_for(skill).items():
             wanted = (ROOT / source).read_bytes()
             dest = skill / target
             if dest.exists() and dest.read_bytes() == wanted:

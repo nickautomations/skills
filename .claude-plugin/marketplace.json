@@ -27,6 +27,15 @@
         "./skills/linkedin-buyer-signals",
         "./skills/sales-navigator-search-builder"
       ]
+    },
+    {
+      "name": "research-skills",
+      "description": "Skills for market research — tear down the live ads a competitor is running across the public ad libraries.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/competitor-ad-teardown"
+      ]
     }
   ]
 }
