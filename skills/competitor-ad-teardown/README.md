@@ -43,7 +43,7 @@ Runs are charged to your Apify account at the Actors' listed prices. The scripts
 
 | Step | Default | At most |
 |---|---|---|
-| Live ads | 50 ads from each of 4 ad libraries | $0.38 |
+| Live ads | 50 ads from each of 4 ad libraries | $0.39 |
 | Landing pages | 6 sites | $0.02 |
 
 Both caps rise only when you ask (`--limit`, `--sites`).

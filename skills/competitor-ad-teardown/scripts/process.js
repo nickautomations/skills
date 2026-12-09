@@ -122,12 +122,15 @@ function analyse(rows, { domain, brand, also, report }) {
   const own = rows.filter((row) => isOwnAd(row, brand, domain, also));
 
   // Ads with the same words on the same platform are one creative shown in several variants.
+  // An ad library that gives no words (Google) groups by format and landing page instead,
+  // and an ad with neither stands alone.
   const groups = new Map();
-  for (const row of own) {
-    const key = `${row.platform}|${nameKey(row.headline)}|${nameKey(row.body)}`;
+  own.forEach((row, i) => {
+    const words = `${nameKey(row.headline)}|${nameKey(row.body)}`;
+    const key = `${row.platform}|${words === "|" ? `${row.format}|${landingOf(row) || `ad ${row.adId || i}`}` : words}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
-  }
+  });
   const creatives = [...groups.values()]
     .map((members) => {
       const lead = members.reduce((best, row) => ((daysRunning(row) ?? -1) > (daysRunning(best) ?? -1) ? row : best), members[0]);
@@ -146,13 +149,18 @@ function analyse(rows, { domain, brand, also, report }) {
         advertiser: lead.advertiserName,
         libraryUrl: lead.libraryUrl,
         adIds: members.map((row) => row.adId),
+        members,
       };
     })
     .sort((a, b) => (b.daysRunning ?? -1) - (a.daysRunning ?? -1) || b.variants - a.variants || String(a.adIds[0]).localeCompare(String(b.adIds[0])))
     .map((creative, i) => ({ id: `c${i + 1}`, ...creative }));
 
+  // Rows are matched to their creative by identity: an ad library may leave adId empty.
   const creativeOfAd = new Map();
-  for (const creative of creatives) for (const adId of creative.adIds) creativeOfAd.set(`${creative.platform}|${adId}`, creative.id);
+  for (const creative of creatives) {
+    for (const row of creative.members) creativeOfAd.set(row, creative.id);
+    delete creative.members;
+  }
 
   // One line per ad library searched: what it holds, or why it holds nothing.
   const searched = report ? report.map((r) => r.platform) : PLATFORMS.filter((p) => rows.some((row) => row.platform === p));
@@ -243,7 +251,7 @@ function analyse(rows, { domain, brand, also, report }) {
     landingPages,
   };
 
-  const ads = own.map((row) => ({ row, creativeId: creativeOfAd.get(`${row.platform}|${row.adId}`) }));
+  const ads = own.map((row) => ({ row, creativeId: creativeOfAd.get(row) }));
   return { digest, ads, others };
 }
 

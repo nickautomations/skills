@@ -151,5 +151,5 @@ A profile with no public posts, and posts with no outside comments, are normal r
 ## Reference files
 
 - `references/apify-runtime.md`: credential ladder, the path for agents with an existing Apify connection, spend rules, exit codes. Read it on any non-zero exit from `fetch.js`.
-- `scripts/fetch.js`: runs the pinned Actors. `--print-input` shows the Actor ID and input without running.
+- `scripts/fetch.js`: runs the pinned Actors. `--print-input` shows the Actor ID, input and spend limit without running.
 - `scripts/process.js`: schema lock, digest, ranking, `card.html`, `leads.csv`.

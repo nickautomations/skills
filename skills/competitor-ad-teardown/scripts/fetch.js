@@ -13,7 +13,7 @@
  *
  * The two Actors are pinned by ID in lib/playbook.js. The only thing a caller
  * chooses is the competitor and the caps. `--print-input` prints the pinned
- * Actor ID and the exact input instead of running, for agents that call Apify
+ * Actor ID, the exact input and the spend ceiling instead of running, for agents that call Apify
  * through their own connection.
  *
  * Exit codes: 2 usage, 3 no credentials, 4 run failed, 5 no rows, 6 schema.
@@ -25,19 +25,19 @@ const { ACTORS, PLATFORMS, PLATFORM_LABEL, parseDomain, brandOf, latestReport, p
 const { EXIT, ScriptError } = apify;
 
 // Listed prices, used for the estimate and the platform spend cap.
-const PRICE = { ad: 0.0015, search: 0.02, site: 0.002 };
+// start: the ad Actor's start fee, $0.00005 per GB of its 4 GB of memory.
+const PRICE = { ad: 0.0015, search: 0.02, start: 0.0002, site: 0.002 };
 
 const USAGE =
   "Usage:\n" +
   '  node scripts/fetch.js ads   <domain> [--brand "<name>"] [--limit 50] [--platforms meta,google,linkedin,tiktok] [--retry] [--dir <folder>] [--force] [--print-input]\n' +
   "  node scripts/fetch.js stack <domain> [--sites 6] [--dir <folder>] [--force] [--print-input]";
 
-// Ceilings round up to the cent, so the printed figure is never below the real cap.
-const usd = (n) => `$${(Math.ceil(Math.round(n * 1e4) / 100) / 100).toFixed(2)}`;
+const usd = (n) => `$${n.toFixed(2)}`;
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-function printInput(actor, input, saveTo) {
-  console.log(JSON.stringify({ actorId: actor.id, actorName: actor.name, input, saveRowsTo: saveTo }, null, 2));
+function printInput(actor, input, cap, saveTo) {
+  console.log(JSON.stringify({ actorId: actor.id, actorName: actor.name, input, maxTotalChargeUsd: cap, saveRowsTo: saveTo }, null, 2));
 }
 
 function platformsFlag(value) {
@@ -54,6 +54,8 @@ function platformsFlag(value) {
 function platformReport(output, platforms) {
   const reported = output && output.platforms && typeof output.platforms === "object" ? output.platforms : {};
   return platforms.map((platform) => {
+    // No entry means the run's report could not be read, which says nothing about the library.
+    const known = Boolean(reported[platform]);
     const entry = reported[platform] || {};
     const errors = (Array.isArray(entry.errors) ? entry.errors : []).map((e) => (e && e.error) || e);
     if (entry.error) errors.push(entry.error); // the whole library failed, not one search
@@ -65,7 +67,7 @@ function platformReport(output, platforms) {
       totalAvailable: searches.map((q) => q.totalAvailable).find((n) => Number.isFinite(n)) ?? null,
       errors: errors.map((e) => String(e).slice(0, 240)),
       // The library knows the name only as a website, so it has no advertiser to list ads for.
-      nameNotFound: errors.length === 0 && !advertisers.some((a) => a && !(a.extras && a.extras.isWebsiteSuggestion === true)),
+      nameNotFound: known && errors.length === 0 && !advertisers.some((a) => a && !(a.extras && a.extras.isWebsiteSuggestion === true)),
     };
   });
 }
@@ -101,9 +103,9 @@ async function fetchAds(domain, flags) {
     maxAdsPerQuery: limit,
     activeStatus: "ACTIVE",
   };
-  const ceiling = platforms.length * (PRICE.search + limit * PRICE.ad);
+  const cap = apify.capUsd(PRICE.start + platforms.length * (PRICE.search + limit * PRICE.ad));
 
-  if (flags["print-input"]) return printInput(ACTORS.ads, input, p.adsRaw);
+  if (flags["print-input"]) return printInput(ACTORS.ads, input, cap, p.adsRaw);
 
   if (!retry && !flags.force && fs.existsSync(p.adsRaw)) {
     const rows = apify.readJson(p.adsRaw);
@@ -114,17 +116,20 @@ async function fetchAds(domain, flags) {
   const { token, source } = apify.requireToken();
   console.log(`Credentials: ${source}`);
   console.log(
-    `Searching ${platforms.map((x) => PLATFORM_LABEL[x]).join(", ")} for live ads that mention "${brand}", up to ${limit} per ad library (at most ${usd(ceiling)}).`
+    `Searching ${platforms.map((x) => PLATFORM_LABEL[x]).join(", ")} for live ads that mention "${brand}", up to ${limit} per ad library (at most ${usd(cap)}).`
   );
 
-  const run = await apify.runActor(token, ACTORS.ads.id, input, { maxTotalChargeUsd: (ceiling + 0.05).toFixed(2) });
+  const run = await apify.runActor(token, ACTORS.ads.id, input, { maxTotalChargeUsd: cap.toFixed(2) });
   const fresh = await apify.getItems(token, run.defaultDatasetId);
   const report = platformReport(await apify.getRecord(token, run.defaultKeyValueStoreId, "OUTPUT"), platforms);
   const failed = report.filter((r) => r.errors.length);
 
-  // On a retry, a library that answered this time replaces what was saved for it.
+  // On a retry, a library that answered this time replaces what was saved for it, and an ad
+  // that came back again replaces its saved copy.
   const answered = report.filter((r) => !r.errors.length).map((r) => r.platform);
-  const kept = retry ? apify.readJson(p.adsRaw).filter((row) => !answered.includes(row && row.platform)) : [];
+  const adKey = (row) => (row && row.adId ? `${row.platform}|${row.adId}` : null);
+  const again = new Set(fresh.map(adKey).filter(Boolean));
+  const kept = retry ? apify.readJson(p.adsRaw).filter((row) => !answered.includes(row && row.platform) && !again.has(adKey(row))) : [];
   const rows = kept.concat(fresh);
 
   if (rows.length === 0) {
@@ -132,7 +137,9 @@ async function fetchAds(domain, flags) {
     throw new ScriptError(
       EXIT.EMPTY,
       `NO_ROWS: no live ads found that mention "${brand}". The run succeeded and returned nothing.\n` +
-        (failed.length ? `${failed.map((r) => `${PLATFORM_LABEL[r.platform]} could not be searched: ${r.errors[0]}`).join("\n")}\n` : "") +
+        (failed.length
+          ? `${failed.map((r) => `UNAVAILABLE: ${PLATFORM_LABEL[r.platform]} could not be searched this time: ${r.errors[0]}`).join("\n")}\nNothing was saved. Run the same command once more to search again.\n`
+          : "") +
         `Either the brand runs no ads right now, or it advertises under another name; pass that name with --brand. Run ${run.id}.`
     );
   }
@@ -167,9 +174,9 @@ async function fetchStack(domain, flags) {
   // The digest lists the competitor's homepage first, then the pages its ads send people to.
   const pages = (apify.readJson(p.digest).landingPages || []).slice(0, sites);
   const input = { startUrls: pages.map((page) => ({ url: page.url })), maxPagesPerWebsite: 3 };
-  const ceiling = pages.length * PRICE.site;
+  const cap = apify.capUsd(pages.length * PRICE.site);
 
-  if (flags["print-input"]) return printInput(ACTORS.stack, input, p.stackRaw);
+  if (flags["print-input"]) return printInput(ACTORS.stack, input, cap, p.stackRaw);
 
   if (!flags.force && fs.existsSync(p.stackRaw)) {
     const rows = apify.readJson(p.stackRaw);
@@ -179,9 +186,9 @@ async function fetchStack(domain, flags) {
 
   const { token, source } = apify.requireToken();
   console.log(`Credentials: ${source}`);
-  console.log(`Reading the technology behind ${count(pages.length, "landing site", "landing sites")} (at most ${usd(ceiling)}).`);
+  console.log(`Reading the technology behind ${count(pages.length, "landing site", "landing sites")} (at most ${usd(cap)}).`);
 
-  const run = await apify.runActor(token, ACTORS.stack.id, input, { maxTotalChargeUsd: (ceiling + 0.05).toFixed(2) });
+  const run = await apify.runActor(token, ACTORS.stack.id, input, { maxTotalChargeUsd: cap.toFixed(2) });
   const rows = await apify.getItems(token, run.defaultDatasetId);
   if (rows.length === 0) {
     throw new ScriptError(EXIT.EMPTY, `NO_ROWS: the landing page scan returned nothing. Run ${run.id} — retry once, then render without it.`);

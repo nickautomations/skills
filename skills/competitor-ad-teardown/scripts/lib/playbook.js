@@ -6,6 +6,7 @@
  */
 
 const path = require("path");
+const { domainToUnicode } = require("url");
 const { EXIT, ScriptError } = require("./apify.js");
 
 // The only Actors this skill runs. process.js locks its input to their output.
@@ -33,7 +34,7 @@ function parseDomain(input) {
   const raw = String(input || "").trim();
   if (!raw) throw new ScriptError(EXIT.USAGE, "Missing the competitor's domain (for example acme.com).");
   const host = hostOf(raw);
-  if (!host || !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host)) {
+  if (!host || !/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]+$/.test(host)) {
     throw new ScriptError(EXIT.USAGE, `"${raw}" does not look like a website domain. Pass the competitor's domain, for example acme.com.`);
   }
   return host;
@@ -44,7 +45,7 @@ const TWO_PART_SUFFIX = /\.(co|com|org|net|ac|gov|edu)\.[a-z]{2}$/;
 
 // "acme.com" -> "acme", "shop.acme.co.uk" -> "acme": the name ad libraries are searched for.
 function brandOf(domain) {
-  const labels = domain.split(".");
+  const labels = (domainToUnicode(domain) || domain).split(".");
   return labels[labels.length - (TWO_PART_SUFFIX.test(domain) ? 3 : 2)] || labels[0];
 }
 

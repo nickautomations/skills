@@ -25,8 +25,8 @@ The token stays out of the conversation: the scripts read it themselves, and not
 
 ## Connection path
 
-1. Run the same fetch command with `--print-input`. It prints `actorId`, `input` and `saveRowsTo`, and starts nothing.
-2. Through your connection, run the Actor with exactly that `actorId` and exactly that `input`. Call it by ID. A search for an Actor, or a run of any other Actor, leaves this path.
+1. Run the same fetch command with `--print-input`. It prints `actorId`, `input`, `maxTotalChargeUsd` and `saveRowsTo`, and starts nothing.
+2. Through your connection, run the Actor with exactly that `actorId` and exactly that `input`. Call it by ID. A search for an Actor, or a run of any other Actor, leaves this path. When your connection takes a spend limit for a run, pass `maxTotalChargeUsd` as that limit.
 3. Save every row of that run's dataset, unmodified, as one JSON array at `saveRowsTo`. Download the rows with the dataset link the run returned; retyping them loses fields.
 4. Carry on with the skill's next step. The process script checks every row against the pinned Actor's output and rejects the file if it came from anywhere else.
 
