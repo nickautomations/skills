@@ -26,15 +26,17 @@ The token stays out of the conversation: the scripts read it themselves, and not
 ## Connection path
 
 1. Run the same fetch command with `--print-input`. It prints `actorId`, `input`, `maxTotalChargeUsd` and `saveRowsTo`, and starts nothing.
-2. Through your connection, run the Actor with exactly that `actorId` and exactly that `input`. Call it by ID. A search for an Actor, or a run of any other Actor, leaves this path. When your connection takes a spend limit for a run, pass `maxTotalChargeUsd` as that limit.
+2. Through your connection, run the Actor with exactly that `actorId` and exactly that `input`. Call it by ID. A search for an Actor, or a run of any other Actor, leaves this path. Pass `maxTotalChargeUsd` as the run's spend limit. A connection with no spend limit leaves the run held to that figure only by the limits inside `input`: tell the user the figure is then the expected most, not a ceiling Apify enforces, and start the run on their yes.
 3. Save every row of that run's dataset, unmodified, as one JSON array at `saveRowsTo`. Download the rows with the dataset link the run returned; retyping them loses fields.
 4. Carry on with the skill's next step. The process script checks every row against the pinned Actor's output and rejects the file if it came from anywhere else.
+
+A fetch that answers `--print-input` with a usage error merges into rows already saved and runs through the script only: take the sign-in rung for it.
 
 ## Spend
 
 Runs are charged to the user's own Apify account at the Actor's listed price.
 
-- The fetch command prints the most a run can cost before it starts, and passes the same figure to Apify as a hard ceiling for that run.
+- The fetch command prints the most a run can cost before it starts, and passes the same figure to Apify as a hard ceiling for that run. On the connection path the ceiling is yours to pass (step 2 there).
 - Tell the user that figure before each paid step, in one line, and wait for a yes when the skill's step says to.
 - Defaults are deliberately small. Raise a cap only when the user asks for more.
 - A fetch whose output file already exists prints `SKIP:` and costs nothing. `--force` fetches again and is charged again.

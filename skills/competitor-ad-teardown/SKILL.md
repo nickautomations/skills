@@ -101,7 +101,7 @@ Read `./ad-teardown/<domain>/work/ads.json` in full. Write `./ad-teardown/<domai
 }
 ```
 
-- **`angles`**: 1 to 6. An angle is one argument for buying, shared by the creatives in it. Name it by the argument, so two ads with different pictures and the same pitch land together.
+- **`angles`**: 1 to 6. An angle is one argument for buying, shared by the creatives in it. Name it by the argument, so two ads with different pictures and the same pitch land together. When every creative's `angle` is `null`, `angles` is `[]` and the takeaways say what the ads are doing instead.
 - **`creatives`**: one entry for every creative in the digest, each `id` exactly once. `angle` is an angle id, or `null` for a creative that makes no argument (a bare logo, a hiring ad). Every angle holds at least one creative.
 - **`takeaways`**: 2 to 5. Each one rests on something the digest shows: which angle has run longest, which library carries which pitch, where the ads send people, who else advertises on the name.
 - Write in the user's language, including for ads in another one.
@@ -117,6 +117,8 @@ node "<skill>/scripts/process.js" render <domain>
 
 Exit 6 lists exactly which entries to fix in `judgments.json`; fix those and run it again.
 
+Exit 2 naming `build` means the saved ads changed after the digest was built, which a later `--retry` does. Run Step 3 again and read the new `ads.json`. A creative keeps its id from one fetch to the next, so the entries you already wrote still point at the same ads: add the new creatives, drop the ones that are gone, and revisit the angles and takeaways the new ads change.
+
 **Done when** it prints `Teardown ->` and `teardown.html` and `ads.csv` exist.
 
 ## Step 7: Deliver
@@ -125,7 +127,7 @@ Give the user:
 
 - the paths of `teardown.html` and `ads.csv`;
 - three lines read from the digest and your judgments: the angles with their share of ads, the longest-running ad and its angle, and where the ads send people;
-- every library that could not be searched or lists no advertiser under the name, in those words, with the offer to run Step 2's `--retry` later (the rest of the run is reused at no charge);
+- every library that could not be searched or lists no advertiser under the name, in those words, with the offer to run Step 2's `--retry` later (the rest of the run is reused at no charge, and Steps 3, 5 and 6 then run again on the larger set);
 - when you used `--brand` or `--also`, the names the teardown counts as the competitor.
 
 **Done when** the user has both paths and knows which libraries the teardown covers.
