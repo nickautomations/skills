@@ -215,7 +215,8 @@ const SHEET_CSS = `
 const stat = (value, label) => `<div class="stat"><b>${escapeHtml(value)}</b><span>${escapeHtml(label)}</span></div>`;
 
 // sheets: HTML strings, one per white panel. foot: HTML for the closing line.
-function sheetPage({ title, sheets, foot }) {
+// `css` adds rules for one skill's own components after the shared ones.
+function sheetPage({ title, sheets, foot, css = "" }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -223,7 +224,7 @@ function sheetPage({ title, sheets, foot }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${escapeHtml(title)}</title>
-<style>${SHEET_CSS}</style>
+<style>${SHEET_CSS}${css}</style>
 </head>
 <body>
 <main>

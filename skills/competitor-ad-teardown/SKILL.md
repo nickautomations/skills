@@ -18,7 +18,7 @@ When you are reading this from a URL, install first:
 3. Run this with your own agent id after `-a` (`claude-code`, `cursor`, `codex`, `gemini-cli`, `opencode`, `windsurf`, …):
 
    ```bash
-   npx -y skills add nickautomations/skills --skill competitor-ad-teardown -g -a <agent-id> -y --json
+   npx -y skills@1.10.1 add nickautomations/skills --skill competitor-ad-teardown -g -a <agent-id> -y --json
    ```
 
    Drop `-g` when the home directory is read-only; the skill then installs into the current project.
@@ -127,7 +127,7 @@ Give the user:
 
 - the paths of `teardown.html` and `ads.csv`;
 - three lines read from the digest and your judgments: the angles with their share of ads, the longest-running ad and its angle, and where the ads send people;
-- every library that could not be searched or lists no advertiser under the name, in those words, with the offer to run Step 2's `--retry` later (the rest of the run is reused at no charge, and Steps 3 to 6 then run again on the larger set);
+- every library that could not be searched or lists no advertiser under the name, in those words, with the offer to run Step 2's `--retry` later (the rest of the run is reused at no charge; Steps 3 to 6 then run again on the larger set, and Step 4 charges $0.002 for each landing site the earlier scan did not cover);
 - when you used `--brand` or `--also`, the names the teardown counts as the competitor.
 
 **Done when** the user has both paths and knows which libraries the teardown covers.
