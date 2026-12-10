@@ -35,6 +35,7 @@ Scripts own everything measurable: reading the App Store, checking every row, dr
 ## Step 1: Fix the apps
 
 - **The user's app**, or the app they want to study, goes first. Up to three rivals follow it.
+- **Rivals the user leaves to you.** When they ask for rivals without naming them, name up to three apps that do the same job for the same people, and have the user confirm or change the list before Step 2.
 - Each app is an App Store link (`https://apps.apple.com/us/app/…/id123456789`), an app id, a bundle id, or its name. A link or id finds exactly that app; a name finds the App Store's best match, which can be a different app with a similar name. Use links when the user gives them.
 - **Store.** The US App Store by default. `--countries gb,de` reads other stores (up to 5, two-letter codes).
 
