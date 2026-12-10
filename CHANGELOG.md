@@ -22,6 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `scripts/validate_skills.py` now fails CI when `skills/` and `.claude-plugin/marketplace.json` disagree — a new skill can no longer ship invisible to marketplace installs.
 
 ### Fixed
+- `competitor-ad-teardown`: a rebuild after `--retry` keeps the names an earlier `--also` confirmed, so the competitor's ads under that name stay counted.
+- `competitor-ad-teardown`: an ad with no words, landing page or library id is grouped by advertiser and first day shown instead of its position in the file, so its creative id holds across fetches.
+- `competitor-ad-teardown`: `fetch.js stack` run after a rebuild scans the landing sites the saved scan does not cover and adds them, instead of skipping.
 - `competitor-ad-teardown`: a creative's id now comes from its ad library and its words instead of its place in the list, so the id stays with the same ads when a later `--retry` adds more. Before, ids were renumbered and a judgment written for one creative could land on another without any error. `render` now stops when the saved ads changed after the digest was built and asks for `build` first.
 - `competitor-ad-teardown`: `judgments.json` may hold no angles when every creative has `"angle": null` (a set of bare logo or hiring ads); the teardown says so in place of the angle list. `fetch.js ads --retry --print-input` now exits with a usage error: a retry merges into the saved rows, and rows saved from the printed input would have replaced them.
 - `shared/apify-runtime.md`: on the connection path the agent always passes `maxTotalChargeUsd` as the run's spend limit, and when its connection has none it tells the user the figure is not enforced by Apify and starts the run on their yes.

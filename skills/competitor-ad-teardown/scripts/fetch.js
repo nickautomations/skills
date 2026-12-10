@@ -22,7 +22,7 @@
 
 const fs = require("fs");
 const apify = require("./lib/apify.js");
-const { ACTORS, PLATFORMS, PLATFORM_LABEL, parseDomain, brandOf, latestReport, paths } = require("./lib/playbook.js");
+const { ACTORS, PLATFORMS, PLATFORM_LABEL, parseDomain, brandOf, latestReport, paths, hostOf } = require("./lib/playbook.js");
 const { EXIT, ScriptError } = apify;
 
 // Listed prices, used for the estimate and the platform spend cap.
@@ -182,17 +182,19 @@ async function fetchStack(domain, flags) {
     throw new ScriptError(EXIT.USAGE, `${p.digest} is missing. Run "node scripts/process.js build ${domain}" first.`);
   }
   // The digest lists the competitor's homepage first, then the pages its ads send people to.
-  const pages = (apify.readJson(p.digest).landingPages || []).slice(0, sites);
+  const wanted = (apify.readJson(p.digest).landingPages || []).slice(0, sites);
+  // A scan on disk covers the sites it holds; a rebuild after --retry can add sites, and only those are scanned.
+  const saved = !flags.force && fs.existsSync(p.stackRaw) ? apify.readJson(p.stackRaw) : null;
+  const covered = (page) => Array.isArray(saved) && saved.some((r) => r && (hostOf(r.website) === page.host || r.domain === page.host));
+  const pages = wanted.filter((page) => !covered(page));
   const input = { startUrls: pages.map((page) => ({ url: page.url })), maxPagesPerWebsite: 3 };
   const cap = apify.capUsd(pages.length * PRICE.site);
 
-  if (flags["print-input"]) return printInput(ACTORS.stack, input, cap, p.stackRaw);
-
-  if (!flags.force && fs.existsSync(p.stackRaw)) {
-    const rows = apify.readJson(p.stackRaw);
-    console.log(`SKIP: ${p.stackRaw} already holds ${count(rows.length, "row", "rows")}. Pass --force to fetch again (a forced run is charged again).`);
+  if (saved && pages.length === 0) {
+    console.log(`SKIP: ${p.stackRaw} already covers every landing site in the digest. Pass --force to scan them all again (a forced run is charged again).`);
     return;
   }
+  if (flags["print-input"]) return printInput(ACTORS.stack, input, cap, p.stackRaw);
 
   const { token, source } = apify.requireToken();
   console.log(`Credentials: ${source}`);
@@ -204,8 +206,10 @@ async function fetchStack(domain, flags) {
     throw new ScriptError(EXIT.EMPTY, `NO_ROWS: the landing page scan returned nothing. Run ${run.id} — retry once, then render without it.`);
   }
 
-  apify.writeJson(p.stackRaw, rows);
-  apify.writeJson(p.stackRun, {
+  const merged = saved ? saved.concat(rows) : rows;
+  const earlier = saved && fs.existsSync(p.stackRun) ? [].concat(apify.readJson(p.stackRun)) : [];
+  apify.writeJson(p.stackRaw, merged);
+  apify.writeJson(p.stackRun, earlier.concat({
     actorId: ACTORS.stack.id,
     actorName: ACTORS.stack.name,
     runId: run.id,
@@ -213,9 +217,9 @@ async function fetchStack(domain, flags) {
     input,
     rows: rows.length,
     finishedAt: run.finishedAt,
-  });
+  }));
   const scanned = rows.filter((r) => r && r.status === "OK").length;
-  console.log(`Wrote ${count(rows.length, "site", "sites")} (${scanned} scanned) -> ${p.stackRaw}`);
+  console.log(`${saved ? "Added" : "Wrote"} ${count(rows.length, "site", "sites")} (${scanned} scanned) -> ${p.stackRaw}`);
 }
 
 // --- main ------------------------------------------------------------------

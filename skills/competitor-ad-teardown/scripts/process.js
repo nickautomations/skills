@@ -135,12 +135,14 @@ function analyse(rows, { domain, brand, also, report }) {
   const own = rows.filter((row) => isOwnAd(row, brand, domain, also));
 
   // Ads with the same words on the same platform are one creative shown in several variants.
-  // An ad library that gives no words (Google) groups by format and landing page instead,
-  // and an ad with neither stands alone.
+  // An ad library that gives no words (Google) groups by format and landing page instead.
+  // An ad with neither is known by its library id, and with no id by its advertiser and first
+  // day shown: ads alike in all of those look the same in the digest, so they share a creative.
   const groups = new Map();
-  own.forEach((row, i) => {
+  own.forEach((row) => {
     const words = `${nameKey(row.headline)}|${nameKey(row.body)}`;
-    const key = `${row.platform}|${words === "|" ? `${row.format}|${landingOf(row) || `ad ${row.adId || i}`}` : words}`;
+    const bare = row.adId ? `ad ${row.adId}` : `shown ${day(row.firstShownDate) || "?"} by ${nameKey(row.advertiserName)}`;
+    const key = `${row.platform}|${words === "|" ? `${row.format}|${landingOf(row) || bare}` : words}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
   });
@@ -278,7 +280,11 @@ function alsoFlag(value) {
 function build(domain, flags) {
   const p = paths(domain, flags.dir);
   const { rows, brand, searched, report } = loadAds(p, flags.brand, domain);
-  const also = [...new Set(alsoFlag(flags.also).concat(searched))];
+  // A rebuild (after --retry) keeps the names an earlier build confirmed, unless --also names them afresh.
+  const kept = flags.also === undefined && fs.existsSync(p.digest) ? apify.readJson(p.digest).also : null;
+  const named = Array.isArray(kept) ? kept.filter((name) => typeof name === "string" && nameKey(name) !== nameKey(brand) && !searched.includes(name)) : alsoFlag(flags.also);
+  const also = [...new Set(named.concat(searched))];
+  if (Array.isArray(kept) && named.length) console.log(`Also counting ${named.map((n) => `"${n}"`).join(", ")} as the competitor, as the last build did. Pass --also to change that.`);
   const { digest, others } = analyse(rows, { domain, brand, also, report });
 
   console.log(`Schema lock passed: ${plural(rows.length, "ad", "ads")} from ${ACTORS.ads.name}.`);

@@ -63,7 +63,7 @@ node "<skill>/scripts/process.js" build <domain>
 
 It checks every row against the pinned Actor's output, keeps the ads that come from the competitor (by advertiser name, or by a landing page on their domain), groups repeats into creatives, and writes `work/ads.json`.
 
-Exit 5 here means ads mention the name but none are the competitor's own. The message lists who is advertising. When one of those is the competitor under another name, run build again with `--also "<that name>"`; otherwise tell the user the competitor has no live ads in the libraries searched, name the libraries, and stop.
+Exit 5 here means ads mention the name but none are the competitor's own. The message lists who is advertising. When one of those is the competitor under another name, run build again with `--also "<that name>"` (later builds keep that name until `--also` names others); otherwise tell the user the competitor has no live ads in the libraries searched, name the libraries, and stop.
 
 **Done when** it prints `Schema lock passed` and you have told the user the totals it printed.
 
@@ -73,9 +73,9 @@ Exit 5 here means ads mention the name but none are the competitor's own. The me
 node "<skill>/scripts/fetch.js" stack <domain>
 ```
 
-It scans the homepage and the pages the ads link to (6 sites at most, $0.02 at most) for the technology they are built with. `--sites <1-20>` on request.
+It scans the homepage and the pages the ads link to (6 sites at most, $0.02 at most) for the technology they are built with. `--sites <1-20>` on request. Run again after a rebuild, it scans only the sites the earlier scan does not cover.
 
-**Done when** it prints a line starting `Wrote` or `SKIP:`. When the scan fails, carry on: the teardown shows the pages without their technology.
+**Done when** it prints a line starting `Wrote`, `Added` or `SKIP:`. When the scan fails, carry on: the teardown shows the pages without their technology.
 
 ## Step 5: Name the angles
 
@@ -117,7 +117,7 @@ node "<skill>/scripts/process.js" render <domain>
 
 Exit 6 lists exactly which entries to fix in `judgments.json`; fix those and run it again.
 
-Exit 2 naming `build` means the saved ads changed after the digest was built, which a later `--retry` does. Run Step 3 again and read the new `ads.json`. A creative keeps its id from one fetch to the next, so the entries you already wrote still point at the same ads: add the new creatives, drop the ones that are gone, and revisit the angles and takeaways the new ads change.
+Exit 2 naming `build` means the saved ads changed after the digest was built, which a later `--retry` does. Run Steps 3 and 4 again and read the new `ads.json`. A creative keeps its id from one fetch to the next, so the entries you already wrote still point at the same ads: add the new creatives, drop the ones that are gone, and revisit the angles and takeaways the new ads change.
 
 **Done when** it prints `Teardown ->` and `teardown.html` and `ads.csv` exist.
 
@@ -127,7 +127,7 @@ Give the user:
 
 - the paths of `teardown.html` and `ads.csv`;
 - three lines read from the digest and your judgments: the angles with their share of ads, the longest-running ad and its angle, and where the ads send people;
-- every library that could not be searched or lists no advertiser under the name, in those words, with the offer to run Step 2's `--retry` later (the rest of the run is reused at no charge, and Steps 3, 5 and 6 then run again on the larger set);
+- every library that could not be searched or lists no advertiser under the name, in those words, with the offer to run Step 2's `--retry` later (the rest of the run is reused at no charge, and Steps 3 to 6 then run again on the larger set);
 - when you used `--brand` or `--also`, the names the teardown counts as the competitor.
 
 **Done when** the user has both paths and knows which libraries the teardown covers.
