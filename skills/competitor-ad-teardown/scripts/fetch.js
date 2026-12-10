@@ -7,7 +7,8 @@
  *   node scripts/fetch.js stack <domain> [--sites 6]
  *
  * `ads --retry` searches again only the ad libraries that could not be searched
- * last time and adds what it finds to the rows already saved.
+ * last time and adds what it finds to the rows already saved. It merges, so it
+ * has no --print-input form.
  *
  * Shared flags: --dir <folder>  --force  --print-input
  *
@@ -78,7 +79,16 @@ async function fetchAds(domain, flags) {
   const saved = fs.existsSync(p.adsRaw) && fs.existsSync(p.adsRun) ? [].concat(apify.readJson(p.adsRun)) : [];
   const retry = Boolean(flags.retry);
   if (retry && !saved.length) {
-    throw new ScriptError(EXIT.USAGE, `--retry adds to a fetch that already ran, and ${p.adsRun} is missing. Run "node scripts/fetch.js ads ${domain}" first.`);
+    throw new ScriptError(
+      EXIT.USAGE,
+      `--retry adds to a fetch this script ran, and ${fs.existsSync(p.adsRaw) ? p.adsRun : p.adsRaw} is missing. Run "node scripts/fetch.js ads ${domain}${fs.existsSync(p.adsRaw) ? " --force" : ""}" to search every ad library.`
+    );
+  }
+  if (retry && flags["print-input"]) {
+    throw new ScriptError(
+      EXIT.USAGE,
+      "--retry merges what it finds into the ads already saved, so it runs through this script only. Run it without --print-input; on exit 3, sign in as references/apify-runtime.md describes."
+    );
   }
 
   const first = saved[0] ? saved[0].input : null;

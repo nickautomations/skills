@@ -17,6 +17,7 @@
  * Exit codes: 2 usage, 5 no rows, 6 schema or judgments.
  */
 
+const crypto = require("crypto");
 const fs = require("fs");
 const apify = require("./lib/apify.js");
 const kit = require("./lib/kit.js");
@@ -118,6 +119,18 @@ function landingOf(row) {
   return null;
 }
 
+// A creative's id comes from what makes it that creative (its library and its words), so
+// it keeps the id when a later fetch adds ads, and judgments written for it stay attached.
+function withId(taken) {
+  return ({ key, ...creative }) => {
+    const hash = crypto.createHash("sha256").update(key).digest("hex");
+    let length = 7;
+    while (taken.has(hash.slice(0, length))) length += 1;
+    taken.add(hash.slice(0, length));
+    return { id: `c${hash.slice(0, length)}`, ...creative };
+  };
+}
+
 function analyse(rows, { domain, brand, also, report }) {
   const own = rows.filter((row) => isOwnAd(row, brand, domain, also));
 
@@ -131,8 +144,8 @@ function analyse(rows, { domain, brand, also, report }) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
   });
-  const creatives = [...groups.values()]
-    .map((members) => {
+  const creatives = [...groups.entries()]
+    .map(([key, members]) => {
       const lead = members.reduce((best, row) => ((daysRunning(row) ?? -1) > (daysRunning(best) ?? -1) ? row : best), members[0]);
       const landingUrl = members.map(landingOf).find(Boolean) || null;
       return {
@@ -150,10 +163,11 @@ function analyse(rows, { domain, brand, also, report }) {
         libraryUrl: lead.libraryUrl,
         adIds: members.map((row) => row.adId),
         members,
+        key,
       };
     })
     .sort((a, b) => (b.daysRunning ?? -1) - (a.daysRunning ?? -1) || b.variants - a.variants || String(a.adIds[0]).localeCompare(String(b.adIds[0])))
-    .map((creative, i) => ({ id: `c${i + 1}`, ...creative }));
+    .map(withId(new Set()));
 
   // Rows are matched to their creative by identity: an ad library may leave adId empty.
   const creativeOfAd = new Map();
@@ -301,7 +315,12 @@ function checkJudgments(judgments, digest, file) {
   if (!within(400)(judgments.positioning)) errors.push('"positioning": one or two sentences, at most 400 characters');
 
   const angles = Array.isArray(judgments.angles) ? judgments.angles : [];
-  if (angles.length < 1 || angles.length > 6) errors.push('"angles": between 1 and 6 angles');
+  const list = Array.isArray(judgments.creatives) ? judgments.creatives : [];
+  // Ads that argue nothing (logos, hiring) leave no angle to name.
+  const noArgument = list.length > 0 && list.every((entry) => kit.isObject(entry) && entry.angle === null);
+  if (angles.length > 6 || (angles.length < 1 && !noArgument)) {
+    errors.push('"angles": between 1 and 6 angles, or none when every creative has "angle": null');
+  }
   const angleIds = new Set();
   angles.forEach((angle, i) => {
     const label = `angles[${i}]`;
@@ -318,7 +337,6 @@ function checkJudgments(judgments, digest, file) {
 
   const known = new Map(digest.creatives.map((c) => [c.id, c]));
   const placed = new Map();
-  const list = Array.isArray(judgments.creatives) ? judgments.creatives : [];
   if (!Array.isArray(judgments.creatives)) errors.push('"creatives": a list with one entry per creative in the digest');
   list.forEach((entry, i) => {
     const label = `creatives[${i}]`;
@@ -473,8 +491,8 @@ function teardownHtml(digest, verdict, stackRows) {
   const sheets = [
     head,
     `
-    <h2>The angles they are running</h2>${angles}
-    ${unplaced ? `<p class="note">${plural(unplaced, "creative fits", "creatives fit")} no clear angle and ${unplaced === 1 ? "is" : "are"} left out of the shares above.</p>` : ""}`,
+    <h2>The angles they are running</h2>${angles || '<p class="note">No creative here makes an argument for buying, so there are no angles to compare. The sections below still show where the ads run and where they lead.</p>'}
+    ${angles && unplaced ? `<p class="note">${plural(unplaced, "creative fits", "creatives fit")} no clear angle and ${unplaced === 1 ? "is" : "are"} left out of the shares above.</p>` : ""}`,
     `
     <h2>Where they advertise</h2>
     <div class="scroll"><table>
@@ -520,6 +538,15 @@ function render(domain, flags) {
   // Recomputed from the locked rows, so the deliverables never rest on an edited digest.
   const { rows, report } = loadAds(p, saved.brand, domain);
   const { digest, ads } = analyse(rows, { domain, brand: saved.brand, also: Array.isArray(saved.also) ? saved.also : [], report });
+
+  // Judgments are written against the digest on disk, so it has to describe the rows on disk.
+  const built = (Array.isArray(saved.creatives) ? saved.creatives : []).map((c) => c && c.id);
+  if (built.length !== digest.creatives.length || digest.creatives.some((c) => !built.includes(c.id))) {
+    throw new ScriptError(
+      EXIT.USAGE,
+      `The saved ads changed after ${p.digest} was built. Run "node scripts/process.js build ${domain}" again, read the new digest, and bring ${p.judgments} in line with it.`
+    );
+  }
 
   const verdict = checkJudgments(kit.readJudgments(p.judgments, p.digest), digest, p.judgments);
 
