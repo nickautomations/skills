@@ -30,11 +30,12 @@
     },
     {
       "name": "research-skills",
-      "description": "Skills for market research — tear down the live ads a competitor is running across the public ad libraries.",
+      "description": "Skills for market research — tear down the live ads a competitor is running across the public ad libraries, and mine competing apps' low-star App Store reviews for positioning gaps.",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/competitor-ad-teardown"
+        "./skills/competitor-ad-teardown",
+        "./skills/app-pain-miner"
       ]
     }
   ]

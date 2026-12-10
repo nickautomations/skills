@@ -18,7 +18,7 @@ When you are reading this from a URL, install first:
 3. Run this with your own agent id after `-a` (`claude-code`, `cursor`, `codex`, `gemini-cli`, `opencode`, `windsurf`, …):
 
    ```bash
-   npx -y skills add nickautomations/skills --skill linkedin-buyer-signals -g -a <agent-id> -y --json
+   npx -y skills@1.10.1 add nickautomations/skills --skill linkedin-buyer-signals -g -a <agent-id> -y --json
    ```
 
    Drop `-g` when the home directory is read-only; the skill then installs into the current project.

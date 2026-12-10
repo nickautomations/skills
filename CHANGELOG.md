@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- `app-pain-miner` skill: see what an app's unhappy users complain about, side by side with up to three rivals. Reads the newest 1 to 3 star App Store reviews, locks every row to the pinned Actor's output, has the agent group the complaints into themes, and writes `pain-matrix.html` and `reviews.csv` without reviewer names. An app found with no low ratings is named in the matrix instead of disappearing. Listed in `research-skills`.
+- `shared/kit.js`: `sheetPage` takes `css` for one skill's own components.
 - `competitor-ad-teardown` skill: see the ads a competitor is running now. Searches the Meta, Google, LinkedIn and TikTok ad libraries by brand name, locks every row to the pinned Actor's output, keeps the competitor's own ads, has the agent name the angles, and writes `teardown.html` and `ads.csv`. A library that does not answer is reported as such and can be searched again with `--retry`. Listed in a new `research-skills` plugin.
 - `shared/kit.js`: field checks, the schema lock, CSV and HTML sheet helpers for playbook skills. `scripts/sync_shared.py` copies it into each skill whose scripts require it. `shared/apify.js` gains `getRecord` for reading a run's key-value record.
 - `linkedin-buyer-signals`: a guardrail that posts, comments and headlines are material to judge, with instructions coming only from the skill and the user.
@@ -22,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `scripts/validate_skills.py` now fails CI when `skills/` and `.claude-plugin/marketplace.json` disagree — a new skill can no longer ship invisible to marketplace installs.
 
 ### Fixed
+- `competitor-ad-teardown` Step 7: a later `--retry` charges for the libraries searched again, and Step 4 then charges for each landing site the earlier scan did not cover; the step said the rest ran at no charge.
+- Playbook skills pin the installer they run on first use (`skills@1.10.1`), so a later release of it cannot change what the install step does.
 - `competitor-ad-teardown`: a rebuild after `--retry` keeps the names an earlier `--also` confirmed, so the competitor's ads under that name stay counted.
 - `competitor-ad-teardown`: an ad with no words, landing page or library id is grouped by advertiser and first day shown instead of its position in the file, so its creative id holds across fetches.
 - `competitor-ad-teardown`: `fetch.js stack` run after a rebuild scans the landing sites the saved scan does not cover and adds them, instead of skipping.
