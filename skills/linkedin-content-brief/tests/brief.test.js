@@ -93,3 +93,21 @@ test("comments with URN IDs also retain their source links", t => {
   call("render");
   assert.match(get("ideas.csv"), /commentUrn=urn%3Ali/);
 });
+
+test("group posts are validated but excluded from the brief and comment search", t => {
+  const { put, call, get } = setup(t);
+  const group = { ...post, id: "12345678903", commentCount: 80,
+    postUrl: "https://www.linkedin.com/feed/update/urn:li:groupPost:107434-12345678904" };
+  put("posts", [group, post]);
+  call("build");
+  assert.deepEqual(JSON.parse(get("work/sources.json")).records.map(row => row.id), [post.id, comment.commentId]);
+  put("posts", [group]);
+  call("fetch", 5);
+  for (const change of [
+    { query: "unrelated" }, { commentCount: "bad" }, { postUrl: group.postUrl + "/unexpected" },
+    { postUrl: group.postUrl.replace("107434-", "") }, { postUrl: post.postUrl },
+  ]) {
+    put("posts", [post, { ...group, ...change }]);
+    call("fetch", 6);
+  }
+});
