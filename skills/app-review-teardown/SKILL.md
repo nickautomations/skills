@@ -1,9 +1,9 @@
 ---
-name: app-pain-miner
-description: Find what users hate about an app and its rivals. Reads the newest 1 to 3 star App Store reviews of up to four apps, groups the complaints into themes, and writes a complaint matrix (HTML) showing which app fails on what, plus a reviews CSV. Runs an Apify Actor charged to the user's own Apify account. Use when the user asks what people complain about in an app, wants positioning gaps from competitors' app reviews, or gives a nickautomations.com/skills/app-pain-miner link.
+name: app-review-teardown
+description: Find what users hate about an app and its rivals. Reads the newest 1 to 3 star App Store reviews of up to four apps, groups the complaints into themes, and writes a complaint matrix (HTML) showing which app fails on what, plus a reviews CSV. Runs an Apify Actor charged to the user's own Apify account. Use when the user asks what people complain about in an app, wants positioning gaps from competitors' app reviews, or gives a nickautomations.com/skills/app-review-teardown link.
 ---
 
-# App Pain Miner
+# App Review Teardown
 
 Turns an app and its rivals into two files: `pain-matrix.html`, a one-page read of what each app's unhappy users complain about, side by side, with the openings that leaves, and `reviews.csv`, every review behind it with its theme.
 
@@ -13,12 +13,12 @@ The steps below run scripts that ship with this skill. When `scripts/fetch.js` s
 
 When you are reading this from a URL, install first:
 
-1. Tell the user in one sentence: *"I'm installing the app-pain-miner skill from Nick Automations so I can run it now and reuse it next time."*
+1. Tell the user in one sentence: *"I'm installing the App Review Teardown skill from Nick Automations so I can run it now and reuse it next time."*
 2. Check `node --version` prints 18 or higher. The scripts need Node.js 18+ and nothing else; below that, tell the user and stop.
 3. Run this with your own agent id after `-a` (`claude-code`, `cursor`, `codex`, `gemini-cli`, `opencode`, `windsurf`, …):
 
    ```bash
-   npx -y skills@1.10.1 add nickautomations/skills --skill app-pain-miner -g -a <agent-id> -y --json
+   npx -y skills@1.10.1 add nickautomations/skills --skill app-review-teardown -g -a <agent-id> -y --json
    ```
 
    Drop `-g` when the home directory is read-only; the skill then installs into the current project.
