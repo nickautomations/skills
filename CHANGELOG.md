@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- `gtm-hiring-signals` ranks companies by open go-to-market roles and pairs the job evidence with contact routes. Included in `sales-skills`.
+- `investor-matchlist` ranks investors by industry and funding stage and lists contact options in a spreadsheet. Included in `research-skills`.
 - `app-pain-miner` skill: see what an app's unhappy users complain about, side by side with up to three rivals. Reads the newest 1 to 3 star App Store reviews, locks every row to the pinned Actor's output, has the agent group the complaints into themes, and writes `pain-matrix.html` and `reviews.csv` without reviewer names. An app found with no low ratings is named in the matrix instead of disappearing. Listed in `research-skills`.
 - `shared/kit.js`: `sheetPage` takes `css` for one skill's own components.
 - `competitor-ad-teardown` skill: see the ads a competitor is running now. Searches the Meta, Google, LinkedIn and TikTok ad libraries by brand name, locks every row to the pinned Actor's output, keeps the competitor's own ads, has the agent name the angles, and writes `teardown.html` and `ads.csv`. A library that does not answer is reported as such and can be searched again with `--retry`. Listed in a new `research-skills` plugin.
