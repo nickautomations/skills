@@ -31,5 +31,5 @@ jobs:
           python3 -c "import json; json.load(open('.claude-plugin/marketplace.json'))"
           echo "marketplace.json is valid JSON"
 
-      - name: Check hiring and investor reports against offline fixtures
-        run: node --test skills/gtm-hiring-signals/scripts/test.js skills/investor-matchlist/tests/*.test.js
+      - name: Check playbook reports against offline fixtures
+        run: node --test skills/gtm-hiring-signals/scripts/test.js skills/*/tests/*.test.js

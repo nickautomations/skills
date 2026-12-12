@@ -2,7 +2,7 @@
 
 [![Validate](https://img.shields.io/github/actions/workflow/status/nickautomations/skills/validate.yml?branch=main&label=validate)](https://github.com/nickautomations/skills/actions/workflows/validate.yml)
 [![License](https://img.shields.io/github/license/nickautomations/skills)](./LICENSE)
-[![Skills](https://img.shields.io/badge/skills-6-blue)](#the-skills)
+[![Skills](https://img.shields.io/badge/skills-12-blue)](#the-skills)
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757)](#install-in-30-seconds)
 [![Agent Skills standard](https://img.shields.io/badge/Agent_Skills-standard-555)](https://agentskills.io)
 
@@ -70,6 +70,7 @@ Bundled as the `content-skills` plugin.
 | **[human-content](./skills/human-content)** | Write, edit, and plan copy that reads like a person wrote it. Audits a draft for AI patterns without rewriting it, and never invents a fact, number or testimonial. | Nothing |
 | **[voice-forge](./skills/voice-forge)** | Clone a LinkedIn creator's writing voice into a reusable `<name>-voice` skill: scrape their posts, measure how they write, install a drafting skill. | Claude Code, Node.js 18+, an Apify token |
 | **[youtube-to-infographic](./skills/youtube-to-infographic)** | Turn a YouTube video, article or pasted text into an editorial infographic in the Nick Automations design system. | Python, a RapidAPI key for transcripts |
+| **[linkedin-content-brief](./skills/linkedin-content-brief)** | Turn a topic into a LinkedIn editorial brief with angles grounded in public posts and comments. | Node.js 18+, paid Apify runs |
 
 ### Sales
 
@@ -79,6 +80,8 @@ Bundled as the `sales-skills` plugin.
 |---|---|---|
 | **[sales-navigator-search-builder](./skills/sales-navigator-search-builder)** | Describe who you want to find and get a LinkedIn Sales Navigator search URL: industries mapped to LinkedIn IDs, job titles normalized into a validated boolean string, noise excluded. | Python 3.9+, Sales Navigator to open the URL. City-level targeting needs your own LinkedIn app. |
 | **[linkedin-buyer-signals](./skills/linkedin-buyer-signals)** | Find the potential customers engaging with a LinkedIn profile: reads the public comments on recent posts, judges each commenter against who you sell to, writes an audience card and a ranked leads CSV with verified work emails. | Node.js 18+, an Apify account (runs are charged to it) |
+| **[gtm-hiring-signals](./skills/gtm-hiring-signals)** | Compare hiring activity across up to five companies using job postings and public contact routes. | Node.js 18+, paid Apify runs |
+| **[sales-call-brief](./skills/sales-call-brief)** | Prepare discovery questions for a company using its hiring needs and visible marketing tools. | Node.js 18+, paid Apify runs |
 
 ### Research
 
@@ -87,8 +90,11 @@ Bundled as the `research-skills` plugin.
 | Skill | What it does | Needs |
 |---|---|---|
 | **[competitor-ad-teardown](./skills/competitor-ad-teardown)** | See the ads a competitor is running now: searches the public ad libraries (Meta, Google, LinkedIn, TikTok), groups the live ads into angles, reads the technology behind the landing pages, writes a one-page teardown and an ads CSV. | Node.js 18+, an Apify account (runs are charged to it) |
+| **[app-review-teardown](./skills/app-review-teardown)** | Compare complaints in low-rated App Store reviews across up to four apps. | Node.js 18+, paid Apify runs |
+| **[investor-matchlist](./skills/investor-matchlist)** | Rank firms by industry and funding stage with evidence and available contact routes. | Node.js 18+, paid Apify runs |
+| **[tiktok-shop-comparison](./skills/tiktok-shop-comparison)** | Compare two to five US listings by price, ratings, sales and stock. | Node.js 18+, paid Apify runs |
 
-All six trigger on their own when a request matches. You can also call one by name, like `/human-content`.
+The skills trigger on their own when a request matches. You can also call one by name, like `/human-content`.
 
 ## How we keep them honest
 

@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- `sales-call-brief` turns a company domain into a meeting brief with questions linked to job listings and marketing tools.
+- `linkedin-content-brief` finds angles for new posts in public conversations about a topic.
+- `tiktok-shop-comparison` compares US product listings side by side and exports their prices and review signals.
 - `gtm-hiring-signals` ranks companies by open go-to-market roles and pairs the job evidence with contact routes. Included in `sales-skills`.
 - `investor-matchlist` ranks investors by industry and funding stage and lists contact options in a spreadsheet. Included in `research-skills`.
 - `app-review-teardown` skill: see what an app's unhappy users complain about, side by side with up to three rivals. Reads the newest 1 to 3 star App Store reviews, locks every row to the pinned Actor's output, has the agent group the complaints into themes, and writes `pain-matrix.html` and `reviews.csv` without reviewer names. An app found with no low ratings is named in the matrix instead of disappearing. Listed in `research-skills`.

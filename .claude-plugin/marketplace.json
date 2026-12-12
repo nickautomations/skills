@@ -9,35 +9,38 @@
   "plugins": [
     {
       "name": "content-skills",
-      "description": "Skills for generating content — branded infographics, LinkedIn posts in a cloned creator voice, and copy that reads like a person wrote it.",
+      "description": "Plan LinkedIn posts from public conversations, write in a chosen voice and turn videos into infographics.",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/human-content",
         "./skills/voice-forge",
-        "./skills/youtube-to-infographic"
+        "./skills/youtube-to-infographic",
+        "./skills/linkedin-content-brief"
       ]
     },
     {
       "name": "sales-skills",
-      "description": "Find potential customers in LinkedIn conversations, build Sales Navigator searches and rank companies by open sales and marketing roles.",
+      "description": "Find prospects, rank companies by hiring activity and prepare sales calls using public evidence.",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/linkedin-buyer-signals",
         "./skills/sales-navigator-search-builder",
-        "./skills/gtm-hiring-signals"
+        "./skills/gtm-hiring-signals",
+        "./skills/sales-call-brief"
       ]
     },
     {
       "name": "research-skills",
-      "description": "Study competitors’ ads, compare app reviews and find investors by industry and funding stage.",
+      "description": "Compare TikTok Shop products, study competitor ads and app reviews, and find investors by industry and funding stage.",
       "source": "./",
       "strict": false,
       "skills": [
         "./skills/competitor-ad-teardown",
         "./skills/app-review-teardown",
-        "./skills/investor-matchlist"
+        "./skills/investor-matchlist",
+        "./skills/tiktok-shop-comparison"
       ]
     }
   ]
