@@ -1,4 +1,4 @@
-# App Pain Miner
+# App Review Teardown
 
 See what an app's unhappy users complain about, side by side with its rivals.
 
@@ -7,12 +7,12 @@ Name an app and up to three rivals and it reads the newest 1 to 3 star App Store
 - `pain-matrix.html`: a matrix of complaint themes against apps with each app's share of reviews per theme, the opening each theme leaves with an example review, each app's rating and most complained-about versions, and what to take from it.
 - `reviews.csv`: every review behind the matrix, one row each, with its theme, stars, title, text, app version, date and helpful votes. No reviewer names.
 
-Playbook page: https://www.nickautomations.com/app-pain-miner
+Playbook page: https://www.nickautomations.com/app-review-teardown
 
 ## Install
 
 ```bash
-npx skills add nickautomations/skills --skill app-pain-miner
+npx skills add nickautomations/skills --skill app-review-teardown
 ```
 
 Or, in Claude Code:
@@ -70,7 +70,7 @@ It is pinned by ID in `scripts/lib/playbook.js`. `process.js` checks every row a
 ## Files
 
 ```
-app-pain-miner/
+app-review-teardown/
 ├── SKILL.md
 ├── README.md
 ├── references/apify-runtime.md   # synced from shared/ at the repo root
