@@ -35,6 +35,9 @@ function commentNumber(value) {
   return match?.[1] || null;
 }
 
+// Group links carry a different ID and cannot be resolved by the comments Actor.
+const groupPost = /^https:\/\/(?:www\.)?linkedin\.com\/feed\/update\/urn:li:groupPost:\d+-\d{10,25}\/?$/i;
+
 function postRef(url) {
   const match = url.match(/(?:urn:li:|[-/])(activity|share|ugcPost)[:-](\d{10,25})(?:[-/?]|$)/i);
   return match && { kind: match[1], id: match[2] };
@@ -87,7 +90,7 @@ function read({ key, input, saveRowsTo, manifest }) {
   }
   kit.lockRows(rows, shapes[key], saveRowsTo, actor, (row, label) => {
     if (posts) {
-      return row.query === input.searchQueries[0] && postRef(row.postUrl)?.id === row.id
+      return row.query === input.searchQueries[0] && (groupPost.test(row.postUrl) || postRef(row.postUrl)?.id === row.id)
         ? [] : [label + " has an unrelated topic or post link."];
     }
     return input.postUrls.some(url => postRef(url)?.id === row.postId) && postRef(row.postUrl)?.id === row.postId &&
@@ -96,12 +99,13 @@ function read({ key, input, saveRowsTo, manifest }) {
   });
   const seen = new Set();
   const distinct = rows.filter(row => {
+    if (posts && groupPost.test(row.postUrl)) return false;
     const key = posts ? row.id : commentNumber(row.commentId);
     if (!row.text?.trim() || seen.has(key) || (posts ? row.isRepost : row.isPostAuthor)) return false;
     seen.add(key);
     return true;
   });
-  if (posts && !distinct.length) throw new ScriptError(EXIT.EMPTY, "NO_ROWS: No original posts with text for this topic.");
+  if (posts && !distinct.length) throw new ScriptError(EXIT.EMPTY, "NO_ROWS: No supported original posts with text for this topic.");
   return distinct;
 }
 

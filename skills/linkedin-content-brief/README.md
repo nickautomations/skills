@@ -18,7 +18,7 @@ npx skills add nickautomations/skills --skill linkedin-content-brief
 
 The [skill](SKILL.md) uses the [shared runtime](references/apify-runtime.md) with an existing Apify connection or session. Each new search costs up to $0.11.
 
-1. `capable_cauldron/linkedin-post-search-scraper` returns up to ten posts from the past month, ordered by relevance. The processor skips reposts and empty text.
+1. `capable_cauldron/linkedin-post-search-scraper` returns up to ten posts from the past month, ordered by relevance. The processor skips reposts, empty text and LinkedIn group posts. Group links use a separate identifier that the comments Actor cannot open. If nothing eligible remains, the search stops before the comments step.
 2. `capable_cauldron/linkedin-post-comments-scraper` reads up to ten comments on each of the three remaining posts with the highest reported comment counts. It requests no replies or reactions.
 3. The agent reads the sample, paraphrases relevant points and proposes questions. The renderer verifies the source IDs against the original data and writes `content-brief.html` and `ideas.csv`. Empty comment threads still allow post-based ideas.
 
