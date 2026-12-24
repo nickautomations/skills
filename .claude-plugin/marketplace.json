@@ -42,6 +42,15 @@
         "./skills/investor-matchlist",
         "./skills/tiktok-shop-comparison"
       ]
+    },
+    {
+      "name": "automation-skills",
+      "description": "Set up n8n workflows from the Nick Automations library in your own n8n, step by step.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/n8n-workflow-setup"
+      ]
     }
   ]
 }

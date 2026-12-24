@@ -2,7 +2,7 @@
 
 [![Validate](https://img.shields.io/github/actions/workflow/status/nickautomations/skills/validate.yml?branch=main&label=validate)](https://github.com/nickautomations/skills/actions/workflows/validate.yml)
 [![License](https://img.shields.io/github/license/nickautomations/skills)](./LICENSE)
-[![Skills](https://img.shields.io/badge/skills-12-blue)](#the-skills)
+[![Skills](https://img.shields.io/badge/skills-13-blue)](#the-skills)
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757)](#install-in-30-seconds)
 [![Agent Skills standard](https://img.shields.io/badge/Agent_Skills-standard-555)](https://agentskills.io)
 
@@ -22,6 +22,7 @@ Pick one path. **The Claude Code plugin** installs a managed, read-only bundle t
 /plugin install content-skills@nick-automations-skills
 /plugin install sales-skills@nick-automations-skills
 /plugin install research-skills@nick-automations-skills
+/plugin install automation-skills@nick-automations-skills
 ```
 
 Install only the bundle you want. Pull updates later with:
@@ -93,6 +94,14 @@ Bundled as the `research-skills` plugin.
 | **[app-review-teardown](./skills/app-review-teardown)** | Compare complaints in low-rated App Store reviews across up to four apps. | Node.js 18+, paid Apify runs |
 | **[investor-matchlist](./skills/investor-matchlist)** | Rank firms by industry and funding stage with evidence and available contact routes. | Node.js 18+, paid Apify runs |
 | **[tiktok-shop-comparison](./skills/tiktok-shop-comparison)** | Compare two to five US listings by price, ratings, sales and stock. | Node.js 18+, paid Apify runs |
+
+### Automation
+
+Bundled as the `automation-skills` plugin.
+
+| Skill | What it does | Needs |
+|---|---|---|
+| **[n8n-workflow-setup](./skills/n8n-workflow-setup)** | Set up a workflow from the [Nick Automations n8n library](https://www.nickautomations.com/n8n-workflows) in your own n8n: accounts, community nodes, import, credentials, the values to fill, a test run and publishing, guided step by step. | An n8n instance, the accounts the workflow uses |
 
 The skills trigger on their own when a request matches. You can also call one by name, like `/human-content`.
 
