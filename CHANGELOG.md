@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- `n8n-workflow-setup` guides a user through setting up a workflow from the Nick Automations n8n library in their own n8n, using the workflow's setup brief. Listed in a new `automation-skills` plugin.
 - `sales-call-brief` turns a company domain into a meeting brief with questions linked to job listings and marketing tools.
 - `linkedin-content-brief` finds angles for new posts in public conversations about a topic.
 - `tiktok-shop-comparison` compares US product listings side by side and exports their prices and review signals.
